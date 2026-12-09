@@ -1,0 +1,33 @@
+name: ci
+on: [push, pull_request]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    env: {LLM_PROVIDER: mock}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - name: Unit + integration tests (includes offline RAG and routing gates)
+        run: uv run pytest -q
+      - name: Boot all 13 services
+        run: |
+          nohup uv run python -u -m storeops.run_all --reseed > runall.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf localhost:8000/health && break; sleep 1; done
+          sleep 5; cat runall.log
+      - name: Evals (RAG, routing, 16 red-team attacks, latency)
+        run: uv run python -m evals.run_evals all
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: eval-results, path: "evals/results\nvar/logs"}
+
+  dashboard:
+    runs-on: ubuntu-latest
+    defaults: {run: {working-directory: dashboard}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm, cache-dependency-path: dashboard/package-lock.json}
+      - run: npm ci
+      - run: npm run build

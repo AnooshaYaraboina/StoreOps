@@ -1,0 +1,173 @@
+# StoreOps Command Center - 17 containers: dashboard, gateway, 6 agents, 6 MCP servers, Postgres, Qdrant, Jaeger.
+# Usage:  cp .env.example .env  &&  docker compose up --build   ->  http://localhost:3000
+x-common: &common
+  build: .
+  image: storeops:latest
+  restart: unless-stopped
+  env_file: [.env]
+  depends_on:
+    postgres: {condition: service_healthy}
+  environment: &urls
+    AGENT_COMMAND_URL: http://agent-command:8110
+    AGENT_KNOWLEDGE_URL: http://agent-knowledge:8111
+    AGENT_SUPPORT_URL: http://agent-support:8112
+    AGENT_INVENTORY_URL: http://agent-inventory:8113
+    AGENT_INSIGHTS_URL: http://agent-insights:8114
+    AGENT_MARKETING_URL: http://agent-marketing:8115
+    MCP_ORDERS_URL: http://mcp-orders:8201/mcp
+    MCP_INVENTORY_URL: http://mcp-inventory:8202/mcp
+    MCP_ANALYTICS_URL: http://mcp-analytics:8203/mcp
+    MCP_REVIEWS_URL: http://mcp-reviews:8204/mcp
+    MCP_CATALOG_URL: http://mcp-catalog:8205/mcp
+    MCP_NOTIFY_URL: http://mcp-notify:8206/mcp
+    GATEWAY_URL: http://gateway:8000
+    OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment: {POSTGRES_USER: storeops, POSTGRES_PASSWORD: storeops, POSTGRES_DB: storeops}
+    volumes: [pgdata:/var/lib/postgresql/data, ./deploy/postgres-init.sql:/docker-entrypoint-initdb.d/init.sql:ro]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U storeops"], interval: 3s, retries: 20}
+
+  qdrant:
+    image: qdrant/qdrant:v1.12.4
+    volumes: [qdrant:/qdrant/storage]
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.62.0
+    environment: {COLLECTOR_OTLP_ENABLED: "true"}
+    ports: ["16686:16686"]
+
+  gateway:
+    <<: *common
+    command: ["python", "-m", "storeops.gateway.app"]
+    environment:
+      <<: *urls
+      STOREOPS_SERVICE: gateway
+      DATABASE_URL_GATEWAY: postgresql+psycopg://storeops:storeops@postgres:5432/gateway
+      CORS_ORIGINS: http://localhost:3000
+      STOCK_CHECK_INTERVAL_MIN: ${STOCK_CHECK_INTERVAL_MIN:-360}
+    ports: ["8000:8000"]
+    healthcheck: {test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"], interval: 5s, retries: 20}
+
+  mcp-orders:
+    <<: *common
+    command: ["python", "-m", "storeops.mcp_servers.run", "orders"]
+    environment:
+      <<: *urls
+      STOREOPS_SERVICE: mcp-orders
+      DATABASE_URL_MCP_ORDERS: postgresql+psycopg://storeops:storeops@postgres:5432/mcp_orders
+    healthcheck: {test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8201/health')"], interval: 5s, retries: 20}
+
+  mcp-inventory:
+    <<: *common
+    command: ["python", "-m", "storeops.mcp_servers.run", "inventory"]
+    environment:
+      <<: *urls
+      STOREOPS_SERVICE: mcp-inventory
+      DATABASE_URL_MCP_INVENTORY: postgresql+psycopg://storeops:storeops@postgres:5432/mcp_inventory
+    healthcheck: {test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8202/health')"], interval: 5s, retries: 20}
+
+  mcp-analytics:
+    <<: *common
+    command: ["python", "-m", "storeops.mcp_servers.run", "analytics"]
+    environment:
+      <<: *urls
+      STOREOPS_SERVICE: mcp-analytics
+      DATABASE_URL_MCP_ANALYTICS: postgresql+psycopg://storeops:storeops@postgres:5432/mcp_analytics
+    healthcheck: {test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8203/health')"], interval: 5s, retries: 20}
+
+  mcp-reviews:
+    <<: *common
+    command: ["python", "-m", "storeops.mcp_servers.run", "reviews"]
+    environment:
+      <<: *urls
+      STOREOPS_SERVICE: mcp-reviews
+      DATABASE_URL_MCP_REVIEWS: postgresql+psycopg://storeops:storeops@postgres:5432/mcp_reviews
+    healthcheck: {test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8204/health')"], interval: 5s, retries: 20}
+
+  mcp-catalog:
+    <<: *common
+    command: ["python", "-m", "storeops.mcp_servers.run", "catalog"]
+    environment:
+      <<: *urls
+      STOREOPS_SERVICE: mcp-catalog
+      DATABASE_URL_MCP_CATALOG: postgresql+psycopg://storeops:storeops@postgres:5432/mcp_catalog
+    healthcheck: {test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8205/health')"], interval: 5s, retries: 20}
+
+  mcp-notify:
+    <<: *common
+    command: ["python", "-m", "storeops.mcp_servers.run", "notify"]
+    environment:
+      <<: *urls
+      STOREOPS_SERVICE: mcp-notify
+      DATABASE_URL_MCP_NOTIFY: postgresql+psycopg://storeops:storeops@postgres:5432/mcp_notify
+    healthcheck: {test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8206/health')"], interval: 5s, retries: 20}
+
+  agent-command:
+    <<: *common
+    command: ["python", "-m", "storeops.agents.command"]
+    environment:
+      <<: *urls
+      STOREOPS_SERVICE: command
+      DATABASE_URL_AGENT_COMMAND: postgresql+psycopg://storeops:storeops@postgres:5432/agent_command
+    healthcheck: {test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8110/health')"], interval: 5s, retries: 20}
+
+  agent-knowledge:
+    <<: *common
+    command: ["python", "-m", "storeops.agents.knowledge"]
+    environment:
+      <<: *urls
+      STOREOPS_SERVICE: knowledge
+      DATABASE_URL_AGENT_KNOWLEDGE: postgresql+psycopg://storeops:storeops@postgres:5432/agent_knowledge
+      QDRANT_URL: http://qdrant:6333
+    healthcheck: {test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8111/health')"], interval: 5s, retries: 20}
+
+  agent-support:
+    <<: *common
+    command: ["python", "-m", "storeops.agents.support"]
+    environment:
+      <<: *urls
+      STOREOPS_SERVICE: support
+      DATABASE_URL_AGENT_SUPPORT: postgresql+psycopg://storeops:storeops@postgres:5432/agent_support
+    healthcheck: {test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8112/health')"], interval: 5s, retries: 20}
+
+  agent-inventory:
+    <<: *common
+    command: ["python", "-m", "storeops.agents.inventory"]
+    environment:
+      <<: *urls
+      STOREOPS_SERVICE: inventory
+      DATABASE_URL_AGENT_INVENTORY: postgresql+psycopg://storeops:storeops@postgres:5432/agent_inventory
+    healthcheck: {test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8113/health')"], interval: 5s, retries: 20}
+
+  agent-insights:
+    <<: *common
+    command: ["python", "-m", "storeops.agents.insights"]
+    environment:
+      <<: *urls
+      STOREOPS_SERVICE: insights
+      DATABASE_URL_AGENT_INSIGHTS: postgresql+psycopg://storeops:storeops@postgres:5432/agent_insights
+    healthcheck: {test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8114/health')"], interval: 5s, retries: 20}
+
+  agent-marketing:
+    <<: *common
+    command: ["python", "-m", "storeops.agents.marketing"]
+    environment:
+      <<: *urls
+      STOREOPS_SERVICE: marketing
+      DATABASE_URL_AGENT_MARKETING: postgresql+psycopg://storeops:storeops@postgres:5432/agent_marketing
+    healthcheck: {test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8115/health')"], interval: 5s, retries: 20}
+
+  dashboard:
+    build:
+      context: ./dashboard
+      args: {NEXT_PUBLIC_GATEWAY_URL: "http://localhost:8000"}
+    restart: unless-stopped
+    ports: ["3000:3000"]
+    depends_on: [gateway]
+
+volumes:
+  pgdata:
+  qdrant:

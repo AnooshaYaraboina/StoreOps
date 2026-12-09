@@ -1,0 +1,6 @@
+.venv
+var
+dashboard
+**/__pycache__
+.git
+evals/results

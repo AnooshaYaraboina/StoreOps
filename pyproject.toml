@@ -1,0 +1,32 @@
+[project]
+name = "storeops"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=2.14.0",
+    "fastapi>=0.165.0",
+    "httpx>=0.29.0",
+    "langgraph>=1.2.24",
+    "mcp>=2.3.0",
+    "pydantic>=2.14.4",
+    "pyjwt>=2.15.1",
+    "pyyaml>=6.0.4",
+    "sqlalchemy>=2.1.9",
+    "uvicorn[standard]>=0.54.0",
+]
+
+[project.optional-dependencies]
+postgres = [
+    "psycopg[binary]>=3.3.9",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+filterwarnings = ["ignore::DeprecationWarning"]

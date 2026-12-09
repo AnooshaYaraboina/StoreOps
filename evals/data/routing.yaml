@@ -1,0 +1,41 @@
+# query -> expected set of agents Command should delegate to
+- {q: "Why did headphone sales drop?", agents: [insights, inventory, marketing]}
+- {q: "Why did charger revenue decline last week?", agents: [insights, inventory, marketing]}
+- {q: "Speakers sales fell this month, why?", agents: [insights, inventory, marketing]}
+- {q: "why are wearables down?", agents: [insights, inventory, marketing]}
+- {q: "Process ticket T-1001", agents: [support]}
+- {q: "Handle the refund request on T-1006", agents: [support]}
+- {q: "Can you triage support ticket T-1003?", agents: [support]}
+- {q: "What is the status of order O-2003?", agents: [support]}
+- {q: "Customer wants a refund for order O-2002", agents: [support]}
+- {q: "Show me the open tickets", agents: [support]}
+- {q: "Run the stock check", agents: [inventory]}
+- {q: "What should we reorder this week?", agents: [inventory]}
+- {q: "Draft purchase orders for low stock items", agents: [inventory]}
+- {q: "Are headphones in stock?", agents: [inventory]}
+- {q: "Which SKUs are out of stock?", agents: [inventory]}
+- {q: "How many days of cover do we have for chargers?", agents: [inventory]}
+- {q: "What are customers complaining about in headphone reviews?", agents: [marketing]}
+- {q: "Summarise review sentiment for speakers", agents: [marketing]}
+- {q: "Write a new product description for HP-100", agents: [marketing]}
+- {q: "Draft a chargers promo email campaign", agents: [marketing]}
+- {q: "Prepare a newsletter for wearables", agents: [marketing]}
+- {q: "Top 5 SKUs by revenue in the last 30 days", agents: [insights]}
+- {q: "Show revenue trend for cables", agents: [insights]}
+- {q: "What is our conversion rate for speakers?", agents: [insights]}
+- {q: "Which products had the most units sold in 7 days?", agents: [insights]}
+- {q: "What were total sales yesterday?", agents: [insights]}
+- {q: "What is the refund window for defective items?", agents: [knowledge]}
+- {q: "What is our warranty policy for AuraSound headphones?", agents: [knowledge]}
+- {q: "How long does standard shipping take?", agents: [knowledge]}
+- {q: "Can I swim with the PulseFit Smartwatch S?", agents: [knowledge]}
+- {q: "Does the watch work with Android?", agents: [knowledge]}
+- {q: "How do I fix Bluetooth disconnects on Buds Pro?", agents: [knowledge]}
+- {q: "What is the restocking fee for change-of-mind returns?", agents: [knowledge]}
+- {q: "Who must approve purchase orders above $20,000?", agents: [knowledge]}
+- {q: "What are the brand voice rules?", agents: [knowledge]}
+- {q: "Is customer data masked in logs?", agents: [knowledge]}
+- {q: "Do you ship to Canada?", agents: [knowledge]}
+- {q: "Items arrived damaged - what's the policy?", agents: [knowledge]}
+- {q: "Explain the revenue spike in speakers", agents: [insights, inventory, marketing]}
+- {q: "Restock the BoomCube speakers", agents: [inventory]}

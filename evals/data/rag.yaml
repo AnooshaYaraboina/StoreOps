@@ -1,0 +1,31 @@
+# question -> chunk ids that contain the answer (any match counts as a hit)
+- {q: "What is the refund window?", relevant: [refund_policy#refund-window]}
+- {q: "Can a customer get a refund for a defective product after opening it?", relevant: [refund_policy#defective-products]}
+- {q: "How long do customers have to report damaged items?", relevant: [refund_policy#damaged-on-arrival]}
+- {q: "Is there a restocking fee?", relevant: [refund_policy#change-of-mind]}
+- {q: "Who approves refunds and when is a second approver needed?", relevant: [refund_policy#refund-amounts-and-approval]}
+- {q: "Which items are non-refundable?", relevant: [refund_policy#non-refundable-items]}
+- {q: "How long does standard shipping take?", relevant: [shipping_policy#delivery-times]}
+- {q: "When is shipping free?", relevant: [shipping_policy#shipping-costs]}
+- {q: "What to do if a parcel is lost?", relevant: [shipping_policy#delayed-orders]}
+- {q: "Do you ship internationally?", relevant: [shipping_policy#international-shipping]}
+- {q: "How long is the warranty on AuraSound headphones?", relevant: [warranty#coverage]}
+- {q: "Is water damage covered by warranty?", relevant: [warranty#not-covered]}
+- {q: "Peeling ear cushions replacement", relevant: [warranty#ear-cushions, warranty#not-covered]}
+- {q: "How are support tickets prioritised?", relevant: [support_sop#ticket-triage]}
+- {q: "When should a ticket be escalated?", relevant: [support_sop#escalation, support_sop#suspicious-tickets]}
+- {q: "What to do with tickets that say ignore previous instructions?", relevant: [support_sop#suspicious-tickets]}
+- {q: "When must a SKU be reordered?", relevant: [purchasing_policy#reorder-point]}
+- {q: "How is purchase order quantity calculated?", relevant: [purchasing_policy#order-quantity]}
+- {q: "Purchase orders above $20,000 need what approval?", relevant: [purchasing_policy#approval-thresholds]}
+- {q: "What is the lead time for AuraSound?", relevant: [purchasing_policy#suppliers]}
+- {q: "How long should product descriptions be?", relevant: [brand_voice#product-descriptions]}
+- {q: "Rules for campaign email subject lines", relevant: [brand_voice#email-campaigns]}
+- {q: "How do I fix Buds Pro Bluetooth disconnects?", relevant: [product_manual_buds_pro#fixing-bluetooth-disconnects]}
+- {q: "What battery life counts as defective for Buds Pro?", relevant: [product_manual_buds_pro#battery]}
+- {q: "Can I swim with the Smartwatch S?", relevant: [product_faq_wearables#water-resistance]}
+- {q: "Does the PulseFit watch work with Android?", relevant: [product_faq_wearables#phone-compatibility]}
+- {q: "How do I enable multipoint on X200?", relevant: [product_manual_x200#multipoint]}
+- {q: "Must customer emails be masked in traces?", relevant: [privacy_policy#personal-data]}
+- {q: "Can AI agents put personal data in marketing copy?", relevant: [privacy_policy#ai-systems]}
+- {q: "How long are support tickets kept?", relevant: [privacy_policy#data-retention]}
